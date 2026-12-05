@@ -17,14 +17,14 @@ env:
   # Disable sending usage data to Microsoft
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   PLUGIN_NAME: Lidarr.Plugin.Tidal.RSS
-  MINIMUM_LIDARR_VERSION: 3.0.0.4855
-  DOTNET_VERSION: 8.0.405
+  MINIMUM_LIDARR_VERSION: 4.0.0.5260
+  DOTNET_VERSION: 10.0.404
 
 jobs:
   build:
     strategy:
       matrix:
-        framework: [ net8.0 ]
+        framework: [ net10.0 ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,12 +64,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.PLUGIN_NAME }}.${{ matrix.framework }}
-          path: ./_plugins/net8.0/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_NAME }}.*
+          path: ./_plugins/${{ matrix.framework }}/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_NAME }}.*
       - name: Generate Changelog
         if: github.ref == 'refs/heads/main'
         run: |
           echo "Changelog:" > changelog.txt
           git log --oneline $(git describe --tags --abbrev=0)..HEAD | awk '{print "- " substr($0, index($0,$2))}' >> changelog.txt
+          # Lidarr's plugin installer reads this line and skips the release
+          # on any older Lidarr, which keeps an earlier net8 release instead.
+          printf '\n**.NET Version:** %s\n**Minimum Lidarr Version:** %s\n' "${{ matrix.framework }}" "$MINIMUM_LIDARR_VERSION" >> changelog.txt
       - name: Display Changelog
         if: github.ref == 'refs/heads/main'
         run: cat changelog.txt
@@ -77,7 +80,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           sudo apt update && sudo apt install -y p7zip-full
-          7z a -tzip ${{ env.PLUGIN_NAME }}.net8.0.zip ./_plugins/net8.0/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_NAME }}.*
+          7z a -tzip ${{ env.PLUGIN_NAME }}.${{ matrix.framework }}.zip ./_plugins/${{ matrix.framework }}/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_NAME }}.*
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
@@ -88,4 +91,4 @@ jobs:
           draft: true
           prerelease: false
           files: |
-            ${{ env.PLUGIN_NAME }}.net8.0.zip
+            ${{ env.PLUGIN_NAME }}.${{ matrix.framework }}.zip

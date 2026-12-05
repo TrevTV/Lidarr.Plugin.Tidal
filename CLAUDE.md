@@ -46,8 +46,8 @@ Lidarr.Plugin.Tidal-RSS/
 
 ### GitHub Actions (Automatic)
 Pushes to `main` trigger the build workflow which:
-1. Builds the plugin for .NET 8.0
-2. Creates a versioned zip: `Lidarr.Plugin.Tidal.net8.0.zip`
+1. Builds the plugin for .NET 10 (Lidarr 4; earlier net8 releases stay published for Lidarr 3)
+2. Creates a versioned zip: `Lidarr.Plugin.Tidal.RSS.net10.0.zip`
 3. Creates a draft GitHub release with the artifact
 
 ### Plugin Update in Lidarr
@@ -62,8 +62,8 @@ Lidarr can pull updates directly from GitHub:
 ```bash
 cd /home/mprachar/ClaudeWorkspace/Lidarr.Plugin.Tidal-RSS
 dotnet restore src/*.sln
-dotnet build src/*.sln -c Release -f net8.0
-# Output: _plugins/net8.0/Lidarr.Plugin.Tidal/
+dotnet build src/*.sln -c Release -f net10.0
+# Output: _plugins/net10.0/Lidarr.Plugin.Tidal/
 ```
 
 ### Deploy to Local Lidarr (Windows)
