@@ -97,11 +97,11 @@ Monitors configured Tidal artists for new releases via RSS sync.
 
 ### Lidarr Instance
 - **URL**: http://192.168.10.10:8686
-- **Requires**: Lidarr `pr-plugins` branch (e.g., `ghcr.io/hotio/lidarr:pr-plugins`)
-- **Min Version**: 3.0.0.4855
+- **Requires**: a Lidarr build with plugin support (`nightly` 4.x; the 3.x `develop`/`pr-plugins` builds load the older net8 releases)
+- **Min Version**: 4.0.0.5260 for net10 builds (net8 release 10.1.0.4331 and earlier need 3.0.0.4855)
 
 ### Development
-- **.NET**: 8.0
+- **.NET**: 10.0
 - **IDE**: Visual Studio or VS Code with C# extension
 - **Build**: `dotnet build`
 

@@ -72,7 +72,10 @@ jobs:
           git log --oneline $(git describe --tags --abbrev=0)..HEAD | awk '{print "- " substr($0, index($0,$2))}' >> changelog.txt
           # Lidarr's plugin installer reads this line and skips the release
           # on any older Lidarr, which keeps an earlier net8 release instead.
-          printf '\n**.NET Version:** %s\n**Minimum Lidarr Version:** %s\n' "${{ matrix.framework }}" "$MINIMUM_LIDARR_VERSION" >> changelog.txt
+          # Keep it unbolded: Lidarr 3 matches only "Minimum Lidarr Version: x.y.z.w"
+          # (a space, then the digits), and without a match it takes this
+          # net10-only release and finds no net8 zip.
+          printf '\n**.NET Version:** %s\nMinimum Lidarr Version: %s\n' "${{ matrix.framework }}" "$MINIMUM_LIDARR_VERSION" >> changelog.txt
       - name: Display Changelog
         if: github.ref == 'refs/heads/main'
         run: cat changelog.txt
